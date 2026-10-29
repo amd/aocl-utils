@@ -9,6 +9,7 @@ sse4_2
 movbe
 popcnt
 aes
+xgetbv1
 xsave
 osxsave
 avx
@@ -62,9 +63,9 @@ rdtscp
 lmi64
 npt
 nrip_save
-xsaveopt
-xsavec
-xgetbv1
 clwb
 umip
 rdpid
+xsavec
+xsaveopt
+xsaves

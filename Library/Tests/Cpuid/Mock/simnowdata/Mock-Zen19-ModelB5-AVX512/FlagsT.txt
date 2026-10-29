@@ -1,2 +1,6 @@
 
 avx512f
+xgetbv1
+xsavec
+xsaveopt
+xsaves

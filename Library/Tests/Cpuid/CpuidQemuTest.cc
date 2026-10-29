@@ -73,9 +73,42 @@ class QemuTest
     {
         String simnowdataPath = PROJECT_SOURCE_DIR;
         simnowdataPath += "/Library/Tests/Cpuid/Mock/simnowdata/";
-        std::filesystem::copy(simnowdataPath + cpuType + "/FlagsT.txt",
-                              "FlagsT.txt");
+        copyFlagsTForQemu(simnowdataPath + cpuType + "/FlagsT.txt",
+                          "FlagsT.txt");
         return callQemuEmulator(cpuType.c_str(), "hasFlagPositive");
+    }
+
+    /**
+     * @brief Copy a FlagsT file, leaving out flags QEMU user mode cannot model.
+     * QEMU does not expose XSAVEC or XSAVES on EPYC models, even with +feature
+     * flags, so the emulated expectation omits them. The mock and host tests
+     * still check both, and the mock profiles keep them.
+     * @param src Source flags file
+     * @param dst Destination flags file
+     */
+    static void copyFlagsTForQemu(const String& src, const String& dst)
+    {
+        static const std::vector<String> kUnmodeled = { "xsavec", "xsaves" };
+        std::ifstream                    in(src);
+        std::ofstream                    out(dst);
+        String                           line;
+
+        if (!in.is_open() || !out.is_open()) {
+            ADD_FAILURE() << "Cannot open flags files: " << src << " -> " << dst;
+            return;
+        }
+
+        while (std::getline(in, line)) {
+            bool skip = false;
+            for (const auto& name : kUnmodeled) {
+                if (line == name) {
+                    skip = true;
+                }
+            }
+            if (!skip) {
+                out << line << '\n';
+            }
+        }
     }
 
     /**

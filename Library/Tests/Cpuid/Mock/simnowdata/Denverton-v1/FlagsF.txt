@@ -50,8 +50,6 @@ avx512_4vnniw
 avx512_4fmaps
 avx512_bf16
 avxvnni
-xgetbv1
-xsaves
 cmp_legacy
 svm
 extapic

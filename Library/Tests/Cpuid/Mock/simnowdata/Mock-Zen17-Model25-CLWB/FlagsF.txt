@@ -43,7 +43,6 @@ avx512_4vnniw
 avx512_4fmaps
 avx512_bf16
 avxvnni
-xsaves
 cmp_legacy
 extapic
 misalignsse

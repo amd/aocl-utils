@@ -56,3 +56,4 @@ syscall
 nxxd
 rdtscp
 lmi64
+xsaveopt

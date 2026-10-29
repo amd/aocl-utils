@@ -74,17 +74,14 @@ extern "C"
         return (value >> start) & (~0U >> (32 - length));
     }
 
-    /* Issue the CPUID instruction: eax = leaf, ecx = subleaf. Replicates CpuidUtils::__raw_cpuid exactly (special handling for leaf 0x7 and 0x1/0x1). */
+    /* Issue the CPUID instruction: eax = leaf, ecx = subleaf. The subleaf is passed on every platform: Windows uses __cpuidex always, Linux passes ECX for every leaf. */
     static inline void
     au_cpuid_raw(uint32_t eax, uint32_t ecx, au_cpuid_regs_t* out)
     {
 #if AU_OS_IS_WINDOWS
+        /* __cpuidex always, so the subleaf reaches the CPU. __cpuid would clear ECX, which turns leaf 0xD subleaf 1 into subleaf 0. */
         int info[4] = { -1 };
-        if (eax == 0x00000007 || (eax == 0x00000001 && ecx == 0x00000001)) {
-            __cpuidex(info, (int)eax, (int)ecx);
-        } else {
-            __cpuid(info, (int)eax);
-        }
+        __cpuidex(info, (int)eax, (int)ecx);
         out->eax = (uint32_t)info[0];
         out->ebx = (uint32_t)info[1];
         out->ecx = (uint32_t)info[2];
@@ -700,11 +697,11 @@ extern "C"
         { { 0x00000007, 0, 0, 0 }, { 0, 0, 0, 0x00000004 }, AU_FLAG_avx512_4vnniw },
         { { 0x00000007, 0, 0, 0 }, { 0, 0, 0, 0x00000008 }, AU_FLAG_avx512_4fmaps },
         { { 0x00000007, 0, 0, 0 }, { 0, 0, 0, 0x00000100 }, AU_FLAG_avx512_vpintersect },
-        /* leaf 0xd subleaf 0, processor extended state enumeration */
-        { { 0x0000000d, 0, 0, 0 }, { 0x00000001, 0, 0, 0 }, AU_FLAG_xsaveopt },
-        { { 0x0000000d, 0, 0, 0 }, { 0x00000002, 0, 0, 0 }, AU_FLAG_xsavec },
-        { { 0x0000000d, 0, 0, 0 }, { 0x00000004, 0, 0, 0 }, AU_FLAG_xgetbv1 },
-        { { 0x0000000d, 0, 0, 0 }, { 0, 0, 0x00000008, 0 }, AU_FLAG_xsaves },
+        /* leaf 0xd subleaf 1, XSAVE feature bits: EAX[0] XSAVEOPT, EAX[1] XSAVEC, EAX[2] XGETBV1, EAX[3] XSAVES. */
+        { { 0x0000000d, 0, 0x00000001, 0 }, { 0x00000001, 0, 0, 0 }, AU_FLAG_xsaveopt },
+        { { 0x0000000d, 0, 0x00000001, 0 }, { 0x00000002, 0, 0, 0 }, AU_FLAG_xsavec },
+        { { 0x0000000d, 0, 0x00000001, 0 }, { 0x00000004, 0, 0, 0 }, AU_FLAG_xgetbv1 },
+        { { 0x0000000d, 0, 0x00000001, 0 }, { 0x00000008, 0, 0, 0 }, AU_FLAG_xsaves },
         /* leaf 0x80000001 (ECX) feature identifiers */
         { { 0x80000001, 0, 0, 0 }, { 0, 0, 0x00000001, 0 }, AU_FLAG_lahf_lm },
         { { 0x80000001, 0, 0, 0 }, { 0, 0, 0x00000002, 0 }, AU_FLAG_cmp_legacy },

@@ -10,6 +10,7 @@ movbe
 popcnt
 tsc_deadline
 aes
+xgetbv1
 xsave
 osxsave
 rdrand
@@ -51,5 +52,6 @@ nxxd
 pdpe1gb
 rdtscp
 lmi64
-xsaveopt
 xsavec
+xsaveopt
+xsaves

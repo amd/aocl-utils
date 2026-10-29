@@ -1,2 +1,6 @@
 
 vaes
+xgetbv1
+xsavec
+xsaveopt
+xsaves
