@@ -159,7 +159,7 @@ init_mocked(au_cpu_info_t* c,
 static void
 test_epyc_genoa_v1(const char* repo_root)
 {
-    au_cpu_info_t c;
+    au_cpu_info_t c = { 0 };
     mock_table_t  t;
 
     init_mocked(&c, &t, repo_root, "EPYC-Genoa-v1");
@@ -185,7 +185,7 @@ test_epyc_genoa_v1(const char* repo_root)
 static void
 test_epyc_milan_v1(const char* repo_root)
 {
-    au_cpu_info_t c;
+    au_cpu_info_t c = { 0 };
     mock_table_t  t;
 
     init_mocked(&c, &t, repo_root, "EPYC-Milan-v1");
@@ -212,7 +212,7 @@ test_epyc_milan_v1(const char* repo_root)
 static void
 test_venice_v1(const char* repo_root)
 {
-    au_cpu_info_t c;
+    au_cpu_info_t c = { 0 };
     mock_table_t  t;
 
     init_mocked(&c, &t, repo_root, "Venice-v1");
@@ -239,7 +239,7 @@ test_venice_v1(const char* repo_root)
 static void
 test_family_1bh_synthetic(void)
 {
-    au_cpu_info_t c;
+    au_cpu_info_t c = { 0 };
     memset(&c, 0, sizeof(c));
     c.vendor = AU_VENDOR_AMD;
     c.family = au_cpuid_family(0x00C00F00); /* leaf-1 EAX encoding of family 0x1B */

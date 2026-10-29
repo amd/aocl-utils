@@ -386,7 +386,8 @@
 #define ALC_E_FLAG_AVX_NE_CONVERT    169 // ECpuidFlag::avx_ne_convert
 #define ALC_E_FLAG_AVX_VNNI_INT16    170 // ECpuidFlag::avx_vnni_int16
 #define ALC_E_FLAG_AVX10             171 // ECpuidFlag::avx10
-#define ALC_CPUID_FLAG_MAX           172 // ECpuidFlag::Max
+#define ALC_E_FLAG_GFNI              172 // ECpuidFlag::gfni
+#define ALC_CPUID_FLAG_MAX           173 // ECpuidFlag::Max
 #line 1 "SDK/Include/Capi/au/macros.h"
 /*
  * Copyright (C) 2024, Advanced Micro Devices. All rights reserved.
@@ -797,7 +798,8 @@ extern "C"
     X(pmm) X(pmm_en) X(vaes) X(vpclmulqdq) X(avx512_vnni) X(avx512_bitalg)     \
     X(avx512vbmi2) X(movdiri) X(movdir64b) X(avx512_vpintersect) X(x2avic)     \
     X(clzero) X(avx512_bmm) X(avx512_fp16) X(avx_ifma) X(avx_vnni_int8)        \
-    X(avx_ne_convert) X(avx_vnni_int16) X(avx10)
+    X(avx_ne_convert) X(avx_vnni_int16) X(avx10)                               \
+    X(gfni)
 
     typedef enum au_cpuid_flag
     {
@@ -1337,6 +1339,9 @@ extern "C"
         uint16_t        flag;
     } au_cpuid_entry_t;
 
+    /* Injectable XGETBV: returns XCR[xcr]. Same role as au_cpuid_raw_fn. */
+    typedef uint64_t (*au_xgetbv_fn)(uint32_t xcr, void* ctx);
+
     /* Fully-resolved CPU descriptor. au_cpuid_init() materializes it once; surfaces are pure decoders over these fields. */
     typedef struct au_cpu_info
     {
@@ -1360,6 +1365,9 @@ extern "C"
                        au_cpuid_regs_t* out,
                        void*            ctx);
         void* raw_ctx;
+        /* Callers that build this on the stack must zero-initialize it, because au_cpuid_init() reads xgetbv_fn on every resolve. Mock/override hook for XGETBV(0) (OS-enabled register state). Read only when CPUID reports OSXSAVE. NULL means: real XGETBV when raw_fn is NULL; otherwise (mocked CPUID) assume all state is enabled, so CPUID-only mocks do not depend on the host OS. */
+        au_xgetbv_fn xgetbv_fn;
+        void*        xgetbv_ctx;
     } au_cpu_info_t;
 
     /* ---------------------------------------------------------------------- *
@@ -1472,6 +1480,7 @@ extern "C"
         { { 0x00000007, 0, 0, 0 }, { 0, 0, 0x00010000, 0 }, AU_FLAG_la57 },
         { { 0x00000007, 0, 0, 0 }, { 0, 0, 0x00400000, 0 }, AU_FLAG_rdpid },
         { { 0x00000007, 0, 0, 0 }, { 0, 0, 0x08000000, 0 }, AU_FLAG_movdiri },
+        { { 0x00000007, 0, 0, 0 }, { 0, 0, 0x00000100, 0 }, AU_FLAG_gfni },
         { { 0x00000007, 0, 0, 0 }, { 0, 0, 0x10000000, 0 }, AU_FLAG_movdir64b },
         /* leaf 7 subleaf 0 (EDX) */
         { { 0x00000007, 0, 0, 0 }, { 0, 0, 0, 0x00000004 }, AU_FLAG_avx512_4vnniw },
@@ -1627,6 +1636,112 @@ extern "C"
         au_cpuid_regs_t r;
         au_cpuid_read_leaf(raw_fn, raw_ctx, 0x0000001A, 0, &r);
         return au_extract32(r.eax, 24, 8);
+    }
+
+    /* ---------------------------------------------------------------------- *
+     *   OS-enabled register state (XCR0)                                       *
+     *   CPUID reports what the processor implements; XCR0 reports which        *
+     *   register state the OS has enabled. A feature whose state is disabled   *
+     *   cannot execute, so `usable` is masked by it. `avail` stays the raw     *
+     *   CPUID view.                                                            *
+     * ---------------------------------------------------------------------- */
+
+#define AU_XCR0_X87              (1ULL << 0)
+#define AU_XCR0_SSE              (1ULL << 1) /* XMM state */
+#define AU_XCR0_AVX              (1ULL << 2) /* upper YMM state */
+#define AU_XCR0_OPMASK           (1ULL << 5) /* k0-k7 */
+#define AU_XCR0_ZMM_HI256        (1ULL << 6) /* upper halves of ZMM0-15 */
+#define AU_XCR0_HI16_ZMM         (1ULL << 7) /* ZMM16-31 */
+#define AU_XCR0_YMM_REQUIRED     (AU_XCR0_SSE | AU_XCR0_AVX)
+#define AU_XCR0_ZMM_REQUIRED                                                   \
+    (AU_XCR0_YMM_REQUIRED | AU_XCR0_OPMASK | AU_XCR0_ZMM_HI256 | AU_XCR0_HI16_ZMM)
+/* XCR0 assumed when CPUID is mocked and no XGETBV hook is installed. */
+#define AU_XCR0_ASSUMED_ENABLED  (AU_XCR0_X87 | AU_XCR0_ZMM_REQUIRED)
+/* Without OSXSAVE no XSAVE-managed state can be enabled; legacy SSE/x87 remains. */
+#define AU_XCR0_WITHOUT_XSAVE    (AU_XCR0_X87 | AU_XCR0_SSE)
+
+    /* Real XGETBV(xcr). Caller must have checked OSXSAVE (XGETBV faults otherwise). Emitted as raw bytes so no -mxsave flag is needed; MSVC uses the intrinsic. */
+    static inline uint64_t
+    au_xgetbv_raw(uint32_t xcr)
+    {
+#if AU_OS_IS_WINDOWS
+        return (uint64_t)_xgetbv(xcr);
+#else
+        uint32_t low_word;
+        uint32_t high_word;
+        __asm__ volatile(".byte 0x0F, 0x01, 0xD0"
+                         : "=a"(low_word), "=d"(high_word)
+                         : "c"(xcr));
+        return ((uint64_t)high_word << 32) | low_word;
+#endif
+    }
+
+    /* Source of XCR0: hook if installed; else assumed-enabled for a mocked CPUID; else the real XGETBV. */
+    static inline uint64_t
+    au_cpuid_read_xcr0(const au_cpu_info_t* c)
+    {
+        if (c->xgetbv_fn != NULL)
+            return c->xgetbv_fn(0, c->xgetbv_ctx);
+        if (c->raw_fn != NULL)
+            return AU_XCR0_ASSUMED_ENABLED;
+        return au_xgetbv_raw(0);
+    }
+
+    static inline void
+    au_flag_clear(au_flag_set_t* s, unsigned flag)
+    {
+        s->w[flag >> 6] &= ~((uint64_t)1 << (flag & 63));
+    }
+
+    /* Mask `usable` by the OS-enabled register state. Reads c->avail (raw CPUID) and writes only c->usable. Must run after the feature table walk. */
+    static inline void
+    au_cpuid_apply_os_state(au_cpu_info_t* c)
+    {
+        /* Encodings that need YMM state (XCR0 bits 1,2). */
+        static const uint16_t k_ymm_features[] = { AU_FLAG_avx,
+                                                   AU_FLAG_avx2,
+                                                   AU_FLAG_fma,
+                                                   AU_FLAG_fma4 };
+        /* Encodings that need ZMM state (XCR0 bits 1,2,5,6,7): every AVX-512 flag, plus GFNI. */
+        static const uint16_t k_zmm_features[] = { AU_FLAG_avx512f,
+                                                   AU_FLAG_avx512dq,
+                                                   AU_FLAG_avx512cd,
+                                                   AU_FLAG_avx512pf,
+                                                   AU_FLAG_avx512er,
+                                                   AU_FLAG_avx512bw,
+                                                   AU_FLAG_avx512vl,
+                                                   AU_FLAG_avx512ifma,
+                                                   AU_FLAG_avx512vbmi,
+                                                   AU_FLAG_avx512vbmi2,
+                                                   AU_FLAG_avx512_vnni,
+                                                   AU_FLAG_avx512_bitalg,
+                                                   AU_FLAG_avx512_vpopcntdq,
+                                                   AU_FLAG_avx512_4vnniw,
+                                                   AU_FLAG_avx512_4fmaps,
+                                                   AU_FLAG_avx512_bf16,
+                                                   AU_FLAG_avx512_vpintersect,
+                                                   AU_FLAG_avx512_fp16,
+                                                   AU_FLAG_avx512_bmm,
+                                                   AU_FLAG_gfni };
+        uint64_t xcr0;
+        size_t   idx;
+
+        xcr0 = au_flag_get(&c->avail, AU_FLAG_osxsave)
+                 ? au_cpuid_read_xcr0(c)
+                 : AU_XCR0_WITHOUT_XSAVE;
+
+        /* No XMM state: nothing is usable. */
+        if ((xcr0 & AU_XCR0_SSE) == 0) {
+            for (idx = 0; idx < AU_CPUID_BITMAP_WORDS; idx++)
+                c->usable.w[idx] = 0;
+            return;
+        }
+        if ((xcr0 & AU_XCR0_YMM_REQUIRED) != AU_XCR0_YMM_REQUIRED)
+            for (idx = 0; idx < sizeof(k_ymm_features) / sizeof(k_ymm_features[0]); idx++)
+                au_flag_clear(&c->usable, k_ymm_features[idx]);
+        if ((xcr0 & AU_XCR0_ZMM_REQUIRED) != AU_XCR0_ZMM_REQUIRED)
+            for (idx = 0; idx < sizeof(k_zmm_features) / sizeof(k_zmm_features[0]); idx++)
+                au_flag_clear(&c->usable, k_zmm_features[idx]);
     }
 
     /* AMD microarchitecture range registry: (family, model_lo, model_hi) -> uarch. Gap models use per-family feature-flag fallback in au_cpuid_setuarch(). Cross-checked against LLVM/GCC/kernel; ground truth is MockTest.hh. NOTE: 19h 0x80-0x9F (MI300) is WIDER than LLVM; do not trim. */
@@ -1900,6 +2015,9 @@ extern "C"
                 au_flag_set(&c->usable, e->flag);
             }
         }
+
+        /* OS-enabled register state masks `usable` only; `avail` keeps the raw CPUID view. */
+        au_cpuid_apply_os_state(c);
 
         au_cpuid_setuarch(c);
 
@@ -2267,7 +2385,7 @@ au_cpuid_is_error(au_error_t err);
 static inline au_cpu_info_t
 au_capi_resolve(au_cpu_num_t cpu_num)
 {
-    au_cpu_info_t c;
+    au_cpu_info_t c = { 0 };
     c.raw_fn  = NULL;
     c.raw_ctx = NULL;
     au_cpuid_init(&c, (int)cpu_num, false);

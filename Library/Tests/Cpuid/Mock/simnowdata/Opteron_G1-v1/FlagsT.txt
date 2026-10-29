@@ -21,7 +21,6 @@ mmx
 fxsr
 sse
 sse2
-avx512vbmi
 syscall
 nxxd
 lmi64

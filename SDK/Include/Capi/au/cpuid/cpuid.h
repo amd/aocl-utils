@@ -244,7 +244,7 @@ au_cpuid_is_error(au_error_t err);
 static inline au_cpu_info_t
 au_capi_resolve(au_cpu_num_t cpu_num)
 {
-    au_cpu_info_t c;
+    au_cpu_info_t c = { 0 };
     c.raw_fn  = NULL;
     c.raw_ctx = NULL;
     au_cpuid_init(&c, (int)cpu_num, false);

@@ -47,6 +47,7 @@ fpu
 fsgsbase
 fxsr
 fxsr_opt
+gfni
 ht
 ibs
 invpcid

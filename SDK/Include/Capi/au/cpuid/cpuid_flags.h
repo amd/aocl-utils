@@ -128,7 +128,8 @@ extern "C"
     X(pmm) X(pmm_en) X(vaes) X(vpclmulqdq) X(avx512_vnni) X(avx512_bitalg)     \
     X(avx512vbmi2) X(movdiri) X(movdir64b) X(avx512_vpintersect) X(x2avic)     \
     X(clzero) X(avx512_bmm) X(avx512_fp16) X(avx_ifma) X(avx_vnni_int8)        \
-    X(avx_ne_convert) X(avx_vnni_int16) X(avx10)
+    X(avx_ne_convert) X(avx_vnni_int16) X(avx10)                               \
+    X(gfni)
 
     typedef enum au_cpuid_flag
     {

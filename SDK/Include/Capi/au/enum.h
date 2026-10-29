@@ -68,4 +68,5 @@
 #define ALC_E_FLAG_AVX_NE_CONVERT    169 // ECpuidFlag::avx_ne_convert
 #define ALC_E_FLAG_AVX_VNNI_INT16    170 // ECpuidFlag::avx_vnni_int16
 #define ALC_E_FLAG_AVX10             171 // ECpuidFlag::avx10
-#define ALC_CPUID_FLAG_MAX           172 // ECpuidFlag::Max
+#define ALC_E_FLAG_GFNI              172 // ECpuidFlag::gfni
+#define ALC_CPUID_FLAG_MAX           173 // ECpuidFlag::Max

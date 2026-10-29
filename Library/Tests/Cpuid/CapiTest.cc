@@ -195,7 +195,7 @@ TEST(CapiX86Cpuid, AffinityHonoredSemantics)
     // AU_CURRENT_CPU_NUM path (arrives as -1 through the int parameter): no pin
     // requested, so honored must be true.
     {
-        au_cpu_info_t c;
+        au_cpu_info_t c{};
         c.raw_fn  = nullptr;
         c.raw_ctx = nullptr;
         au_cpuid_init(&c, AU_CPUID_CURRENT_CPU, false);
@@ -206,7 +206,7 @@ TEST(CapiX86Cpuid, AffinityHonoredSemantics)
     // cpuset excludes core 0 the degrade path sets it false -- still valid, so
     // we only assert the pin-succeeded common case is not a crash.)
     {
-        au_cpu_info_t c;
+        au_cpu_info_t c{};
         c.raw_fn  = nullptr;
         c.raw_ctx = nullptr;
         au_cpuid_init(&c, 0, false); // non-strict: out-of-mask degrades
@@ -221,7 +221,7 @@ TEST(CapiX86Cpuid, AffinityHonoredSemantics)
         {
         };
         static Ctx ctx;
-        au_cpu_info_t c;
+        au_cpu_info_t c{};
         c.raw_fn = [](uint32_t eax, uint32_t /*ecx*/, au_cpuid_regs_t* out,
                       void* /*p*/) {
             out->eax = out->ebx = out->ecx = out->edx = 0;
@@ -417,7 +417,7 @@ TEST(CapiX86CpuidCoverage, VersionAndZenFamily)
 {
     using namespace capi_fold;
     for (const auto& m : kCoverageModels) {
-        au_cpu_info_t c;
+        au_cpu_info_t c{};
         MockTable     table;
         mockResolve(m.model, &c, &table);
 
@@ -436,7 +436,7 @@ TEST(CapiX86CpuidCoverage, HasFlagPerModel)
 {
     using namespace capi_fold;
     for (const auto& m : kCoverageModels) {
-        au_cpu_info_t c;
+        au_cpu_info_t c{};
         MockTable     table;
         mockResolve(m.model, &c, &table);
 
@@ -476,7 +476,7 @@ evalFlagsAllAny(au_cpu_info_t*            c,
 TEST(CapiX86CpuidCoverage, HasFlagsAllAnySemantics)
 {
     using namespace capi_fold;
-    au_cpu_info_t c;
+    au_cpu_info_t c{};
     MockTable     table;
     mockResolve("EPYC-Genoa-v1", &c, &table);
 
@@ -521,7 +521,7 @@ TEST(CapiX86CpuidZen56, FamilyUarchAndX86_64Levels)
     EXPECT_EQ((uint16_t)AU_FAMILY_MAX, 0x1B);
 
     for (const auto& exp : kZenModels) {
-        au_cpu_info_t c;
+        au_cpu_info_t c{};
         MockTable     table;
         mockResolve(exp.model, &c, &table);
 
@@ -543,7 +543,7 @@ TEST(CapiX86CpuidZen56, FamilyUarchAndX86_64Levels)
 TEST(CapiX86CpuidUnifiedHeader, EpycGenoaV1)
 {
     using namespace capi_fold;
-    au_cpu_info_t c;
+    au_cpu_info_t c{};
     MockTable     table;
     mockResolve("EPYC-Genoa-v1", &c, &table);
 
@@ -558,7 +558,7 @@ TEST(CapiX86CpuidUnifiedHeader, EpycGenoaV1)
 TEST(CapiX86CpuidUnifiedHeader, VeniceV1)
 {
     using namespace capi_fold;
-    au_cpu_info_t c;
+    au_cpu_info_t c{};
     MockTable     table;
     mockResolve("Venice-v1", &c, &table);
 

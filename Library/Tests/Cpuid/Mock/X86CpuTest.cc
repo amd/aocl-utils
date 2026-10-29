@@ -414,7 +414,7 @@ decodeViaC(const std::string& simnowPath, int cpuNum = AU_CPUID_CURRENT_CPU)
     CMockTable table;
     table.load(simnowPath);
 
-    au_cpu_info_t c;
+    au_cpu_info_t c{};
     memset(&c, 0, sizeof(c));
     c.raw_fn  = cMockRawFn;
     c.raw_ctx = &table;
@@ -607,7 +607,7 @@ TEST_P(CpuidParity, OneResolverIsIdempotent)
     parity_fold::CMockTable table;
     table.load(simnowPath);
 
-    au_cpu_info_t c;
+    au_cpu_info_t c{};
     memset(&c, 0, sizeof(c));
     c.raw_fn  = parity_fold::cMockRawFn;
     c.raw_ctx = &table;

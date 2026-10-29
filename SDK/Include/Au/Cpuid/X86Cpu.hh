@@ -382,7 +382,8 @@ AUD_DEFINE_ENUM(ECpuidFlag,
                 avx_vnni_int8,
                 avx_ne_convert,
                 avx_vnni_int16,
-                avx10)
+                avx10,
+                gfni)
 
 class AUD_API_EXPORT X86Cpu final : public CpuInfo
 {

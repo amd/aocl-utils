@@ -3,3 +3,4 @@ vmx
 est
 xop
 _3dnow
+gfni

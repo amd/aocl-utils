@@ -4,3 +4,4 @@ est
 xop
 avx512f
 _3dnow
+gfni

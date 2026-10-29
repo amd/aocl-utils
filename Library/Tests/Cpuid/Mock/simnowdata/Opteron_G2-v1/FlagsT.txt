@@ -22,7 +22,6 @@ mmx
 fxsr
 sse
 sse2
-avx512vbmi
 lahf_lm
 svm
 syscall

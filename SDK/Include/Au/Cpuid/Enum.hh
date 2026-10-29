@@ -245,6 +245,11 @@ using Uarch = EUarch;
 #endif
 #define ALC_E_FLAG_AVX10 ECpuidFlag::avx10
 
+#ifdef ALC_E_FLAG_GFNI
+#undef ALC_E_FLAG_GFNI
+#endif
+#define ALC_E_FLAG_GFNI ECpuidFlag::gfni
+
 #ifdef ALC_E_FLAG_X2AVIC
 #undef ALC_E_FLAG_X2AVIC
 #endif

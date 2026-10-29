@@ -330,7 +330,7 @@ TEST(AffinityStrictInit, ImpossibleCoreStrictFailsNonStrictDegrades)
 
     /* strict -> false (requested core cannot be in the allowed mask) */
     {
-        au_cpu_info_t c;
+        au_cpu_info_t c{};
         c.raw_fn  = nullptr;
         c.raw_ctx = nullptr;
         bool ok   = au_cpuid_init(&c, impossible, /*strict=*/true);
@@ -345,7 +345,7 @@ TEST(AffinityStrictInit, ImpossibleCoreStrictFailsNonStrictDegrades)
      * RealCpusetStrictContract, which asserts honored=false for a genuine
      * out-of-mask degrade where the requested core itself was not pinned.) */
     {
-        au_cpu_info_t c;
+        au_cpu_info_t c{};
         c.raw_fn  = nullptr;
         c.raw_ctx = nullptr;
         bool ok   = au_cpuid_init(&c, impossible, /*strict=*/false);
@@ -371,7 +371,7 @@ TEST(AffinityStrictInit, BuildFromCoreReportsInvalidArgument)
  * CURRENT path is always honored (nothing specific to pin). */
 TEST(AffinityStrictInit, CurrentIsAlwaysHonored)
 {
-    au_cpu_info_t c;
+    au_cpu_info_t c{};
     c.raw_fn  = nullptr;
     c.raw_ctx = nullptr;
     bool ok   = au_cpuid_init(&c, AU_CPUID_CURRENT_CPU, /*strict=*/false);
@@ -404,7 +404,7 @@ TEST(AffinityStrictInit, RealCpusetStrictContract)
 
     /* In-mask specific core: strict succeeds AND is honored (pin took). */
     {
-        au_cpu_info_t c;
+        au_cpu_info_t c{};
         c.raw_fn  = nullptr;
         c.raw_ctx = nullptr;
         bool ok   = au_cpuid_init(&c, firstIn, /*strict=*/true);
@@ -420,14 +420,14 @@ TEST(AffinityStrictInit, RealCpusetStrictContract)
 
     /* Out-of-mask specific core: strict fails, non-strict degrades. */
     {
-        au_cpu_info_t c;
+        au_cpu_info_t c{};
         c.raw_fn  = nullptr;
         c.raw_ctx = nullptr;
         EXPECT_FALSE(au_cpuid_init(&c, firstOut, /*strict=*/true))
             << "out-of-mask core " << firstOut << " must fail strict";
     }
     {
-        au_cpu_info_t c;
+        au_cpu_info_t c{};
         c.raw_fn  = nullptr;
         c.raw_ctx = nullptr;
         EXPECT_TRUE(au_cpuid_init(&c, firstOut, /*strict=*/false))
