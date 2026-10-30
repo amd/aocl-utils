@@ -38,12 +38,15 @@ repos:
     hooks:
       - id: clang-format
         args: [--style=file]
+        # Generated single-file header: byte-for-byte checked by check-unification.yml,
+        # so it is not reformatted. Exact path only; everything else stays formatted.
+        exclude: ^SDK/Include/Capi/au/cpuid/au_cpuid_header_only\.h$
 
   - repo: https://github.com/pocc/pre-commit-hooks
     rev: v1.3.5
     hooks:
       - id: cppcheck
-        args: [--enable=all, --suppress=missingIncludeSystem, --suppress=missingInclude, --suppress=unusedFunction, --suppress=unmatchedSuppression, --suppress=normalCheckLevelMaxBranches, --suppress=uninitMemberVarNoCtor, --suppress=cstyleCast, --suppress=constParameterCallback]
+        args: [--enable=all, --inline-suppr, --suppress=missingIncludeSystem, --suppress=missingInclude, --suppress=unusedFunction, --suppress=unmatchedSuppression, --suppress=normalCheckLevelMaxBranches, --suppress=uninitMemberVarNoCtor, --suppress=cstyleCast, --suppress=constParameterCallback]
   - repo: local
     hooks:
       - id: copyrightcheck
