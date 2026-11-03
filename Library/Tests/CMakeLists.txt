@@ -72,6 +72,7 @@ set(CPUID_TEST_FILES
     Cpuid/Mock/AffinitySelectTest.cc
     Cpuid/Mock/XsaveSubleafTest.cc
     Cpuid/Mock/OsStateTest.cc
+    Cpuid/Mock/HybridAccessorTest.cc
     Cpuid/CpuidQemuTest.cc
 )
 

@@ -632,6 +632,11 @@ au_affinity_mask_first(const au_affinity_mask_t* m)
          * mocks do not depend on the host OS. */
         au_xgetbv_fn xgetbv_fn;
         void*        xgetbv_ctx;
+        /* Hybrid package bit, CPUID.(EAX=7,ECX=0):EDX[15], read from the
+         * capture CPU by au_cpuid_init(). Package-wide on Intel: it does not
+         * say which CPUs in the allowed set are P or E cores. Appended last
+         * (ABI). */
+        bool is_hybrid;
     } au_cpu_info_t;
 
     /* ---------------------------------------------------------------------- *
@@ -1041,9 +1046,11 @@ au_affinity_mask_first(const au_affinity_mask_t* m)
     static inline void au_cpuid_apply_os_state(au_cpu_info_t* c)
     {
         /* Encodings that need YMM state (XCR0 bits 1,2). */
-        static const uint16_t k_ymm_features[] = {
-            AU_FLAG_avx, AU_FLAG_avx2, AU_FLAG_fma, AU_FLAG_fma4
-        };
+        static const uint16_t k_ymm_features[] = { AU_FLAG_avx,
+                                                   AU_FLAG_avx2,
+                                                   AU_FLAG_fma,
+                                                   AU_FLAG_fma4,
+                                                   AU_FLAG_avxvnni };
         /* Encodings that need ZMM state (XCR0 bits 1,2,5,6,7): every AVX-512
          * flag, plus GFNI. */
         static const uint16_t k_zmm_features[] = { AU_FLAG_avx512f,
@@ -1452,6 +1459,24 @@ au_affinity_mask_first(const au_affinity_mask_t* m)
             }
         }
 
+        /* Hybrid bit. Reuse the (7,0) response the table walk cached (same
+         * capture CPU, same raw_fn). Fall back to a fresh read only on a miss.
+         * Not au_cpuid_is_hybrid(), which reads the current thread. */
+        {
+            au_cpuid_regs_t leaf7;
+            int             k;
+
+            for (k = 0; k < ncache; k++) {
+                if (cache[k].eax == 0x00000007 && cache[k].ecx == 0x00000000)
+                    break;
+            }
+            if (k < ncache)
+                leaf7 = cache[k].resp;
+            else
+                au_cpuid_read(c, 0x00000007, 0, &leaf7);
+            c->is_hybrid = au_extract32(leaf7.edx, 15, 1) != 0;
+        }
+
         /* OS-enabled register state masks `usable` only; `avail` keeps the raw
          * CPUID view. */
         au_cpuid_apply_os_state(c);
@@ -1517,6 +1542,14 @@ au_affinity_mask_first(const au_affinity_mask_t* m)
     static inline bool au_cpuid_info_is_intel(const au_cpu_info_t* c)
     {
         return c->vendor == AU_VENDOR_INTEL;
+    }
+
+    /* True when the capture's package reports a hybrid (mixed P/E-core) layout.
+     * Package-wide on Intel: it does not say which CPUs in the allowed set are
+     * P or E cores. Information only; a set bit is not a failure. */
+    static inline bool au_cpuid_info_is_hybrid(const au_cpu_info_t* c)
+    {
+        return c->is_hybrid;
     }
 
     static inline bool au_cpuid_info_has_flag(const au_cpu_info_t* c,

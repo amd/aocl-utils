@@ -95,7 +95,7 @@ struct SyntheticCpu
 void
 syntheticCpuid(uint32_t eax, uint32_t ecx, au_cpuid_regs_t* out, void* ctx)
 {
-    auto*           cpu = static_cast<SyntheticCpu*>(ctx);
+    const auto*     cpu = static_cast<const SyntheticCpu*>(ctx);
     au_cpuid_regs_t r = { 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu };
 
     if (eax == 0x0) {
@@ -182,7 +182,8 @@ inUsable(const au_cpu_info_t& c, const std::string& name)
 bool
 needsYmm(const std::string& name)
 {
-    return name == "avx" || name == "avx2" || name == "fma" || name == "fma4";
+    return name == "avx" || name == "avx2" || name == "fma" || name == "fma4"
+           || name == "avxvnni";
 }
 
 /* Features whose encodings need ZMM state: every AVX-512 flag and GFNI. */
