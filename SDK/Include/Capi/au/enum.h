@@ -28,18 +28,18 @@
 
 #pragma once
 
-#define ALC_E_FLAG_SSSE3             1  // ECpuidFlag::sse3
-#define ALC_E_FLAG_AES               24 // ECpuidFlag::aes
-#define ALC_E_FLAG_AVX               26 // ECpuidFlag::avx
-#define ALC_E_FLAG_RDRAND            29 // ECpuidFlag::rdrand
-#define ALC_E_FLAG_TSC_ADJUST        63 // ECpuidFlag::tsc_adjust
-#define ALC_E_FLAG_AVX2              66 // ECpuidFlag::avx2
-#define ALC_E_FLAG_BMI2              68 // ECpuidFlag::bmi2
-#define ALC_E_FLAG_TSX               71 // EFlag::rtm // its pointing to ALC_E_FLAG_RTM
-#define ALC_E_FLAG_AVX512F           73  // ECpuidFlag::avx512f
-#define ALC_E_FLAG_AVX512DQ          74  // ECpuidFlag::avx512dq
-#define ALC_E_FLAG_RDSEED            75  // ECpuidFlag::rdseed
-#define ALC_E_FLAG_ADX               76  // ECpuidFlag::adx
+#define ALC_E_FLAG_SSSE3      1  // ECpuidFlag::sse3
+#define ALC_E_FLAG_AES        24 // ECpuidFlag::aes
+#define ALC_E_FLAG_AVX        26 // ECpuidFlag::avx
+#define ALC_E_FLAG_RDRAND     29 // ECpuidFlag::rdrand
+#define ALC_E_FLAG_TSC_ADJUST 63 // ECpuidFlag::tsc_adjust
+#define ALC_E_FLAG_AVX2       66 // ECpuidFlag::avx2
+#define ALC_E_FLAG_BMI2       68 // ECpuidFlag::bmi2
+#define ALC_E_FLAG_TSX        71 // EFlag::rtm // its pointing to ALC_E_FLAG_RTM
+#define ALC_E_FLAG_AVX512F    73 // ECpuidFlag::avx512f
+#define ALC_E_FLAG_AVX512DQ   74 // ECpuidFlag::avx512dq
+#define ALC_E_FLAG_RDSEED     75 // ECpuidFlag::rdseed
+#define ALC_E_FLAG_ADX        76 // ECpuidFlag::adx
 #define ALC_E_FLAG_AVX512_IFMA       78  // ECpuidFlag::avx512ifma
 #define ALC_E_FLAG_AVX512PF          82  // ECpuidFlag::avx512pf
 #define ALC_E_FLAG_AVX512ER          83  // ECpuidFlag::avx512er

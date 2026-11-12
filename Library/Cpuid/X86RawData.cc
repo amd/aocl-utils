@@ -60,7 +60,8 @@ X86Cpu::Impl::Impl() = default;
 bool
 X86Cpu::Impl::update(int cpu_num, bool strict)
 {
-    /* Real-HW selection/pinning in au_cpuid_init; mocks (raw_fn set) skip it. */
+    /* Real-HW selection/pinning in au_cpuid_init; mocks (raw_fn set) skip it.
+     */
     return au_cpuid_init(&m_info, cpu_num, strict);
 }
 

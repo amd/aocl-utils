@@ -27,8 +27,9 @@
  */
 
 /*
- * Standalone C11 test for the standalone header (au_cpuid_header_only.h only, no libs).
- * Uses simnow-replay mock to validate against MockTest.hh expectations.
+ * Standalone C11 test for the standalone header (au_cpuid_header_only.h only,
+ * no libs). Uses simnow-replay mock to validate against MockTest.hh
+ * expectations.
  */
 
 #include "Capi/au/cpuid/au_cpuid_header_only.h"
@@ -235,14 +236,16 @@ test_venice_v1(const char* repo_root)
     printf("PASS: Venice-v1 (AMD, Family1Ah, Zen6, v2/v3/v4)\n");
 }
 
-/* Family 1Bh regression guard (no simnow fixture yet, drive resolver directly). */
+/* Family 1Bh regression guard (no simnow fixture yet, drive resolver directly).
+ */
 static void
 test_family_1bh_synthetic(void)
 {
     au_cpu_info_t c = { 0 };
     memset(&c, 0, sizeof(c));
     c.vendor = AU_VENDOR_AMD;
-    c.family = au_cpuid_family(0x00C00F00); /* leaf-1 EAX encoding of family 0x1B */
+    c.family =
+        au_cpuid_family(0x00C00F00); /* leaf-1 EAX encoding of family 0x1B */
     assert(c.family == 0x1B);
     c.model = 0x00;
     au_cpuid_setuarch(&c);

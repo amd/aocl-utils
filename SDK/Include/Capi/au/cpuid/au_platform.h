@@ -57,7 +57,9 @@
 #define AU_OS_IS_LINUX 0
 #endif
 
-/* Compiler identity. ORDER MATTERS: clang-cl defines BOTH __clang__ and _MSC_VER, so test it first. Guards with #ifndef let Config.h override in unified-header builds. */
+/* Compiler identity. ORDER MATTERS: clang-cl defines BOTH __clang__ and
+ * _MSC_VER, so test it first. Guards with #ifndef let Config.h override in
+ * unified-header builds. */
 #ifndef AU_COMPILER_IS_CLANG_CL
 #if defined(__clang__) && defined(_MSC_VER)
 #define AU_COMPILER_IS_CLANG_CL 1

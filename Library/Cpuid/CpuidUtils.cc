@@ -32,7 +32,8 @@
 
 namespace Au {
 
-/* Thin C++ shims over the pure-C core (cpuid_core.h). Enum casts are identity. */
+/* Thin C++ shims over the pure-C core (cpuid_core.h). Enum casts are identity.
+ */
 
 static inline au_cpuid_regs_t
 toCRegs(ResponseT const& r)

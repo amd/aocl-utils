@@ -26,12 +26,13 @@
  *
  */
 
-/* C API export shim: re-includes cpuid.h with AU_CPUID_API=export, emitting au_cpuid_* as real symbols for libaoclutils. */
+/* C API export shim: re-includes cpuid.h with AU_CPUID_API=export, emitting
+ * au_cpuid_* as real symbols for libaoclutils. */
 
 #include "Capi/au/macros.h"
 
 /* Set AU_CPUID_API=export + AU_CPUID_IMPLEMENTATION to emit function bodies. */
-#define AU_CPUID_API           AUD_API_EXPORT
+#define AU_CPUID_API AUD_API_EXPORT
 #define AU_CPUID_IMPLEMENTATION
 
 #include "Capi/au/cpuid/cpuid.h"

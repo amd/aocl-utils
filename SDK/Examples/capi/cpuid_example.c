@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2023-2024, Advanced Micro Devices. All rights reserved.
+ * Copyright (C) 2023-2026, Advanced Micro Devices. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -26,7 +26,8 @@
  *
  */
 
-/* Links AOCL-Utils library (libaoclutils or libaoclutils_c). For header-only, see cpuid_header_only_example.c. */
+/* Links AOCL-Utils library (libaoclutils or libaoclutils_c). For header-only,
+ * see cpuid_header_only_example.c. */
 #include "Capi/au/cpuid/cpuid.h"
 
 #include <stdio.h>

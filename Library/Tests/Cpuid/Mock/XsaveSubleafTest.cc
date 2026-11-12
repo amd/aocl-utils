@@ -125,8 +125,8 @@ TEST(XsaveSubleafTest, Subleaf1BitsAreReported)
     }
 }
 
-/* Subleaf 0 carries bits in the same positions, subleaf 1 carries none. A reader
- * that uses subleaf 0 reports all four flags here, which is wrong. */
+/* Subleaf 0 carries bits in the same positions, subleaf 1 carries none. A
+ * reader that uses subleaf 0 reports all four flags here, which is wrong. */
 TEST(XsaveSubleafTest, Subleaf0IsNotUsedForXsaveFlags)
 {
     XsaveLeaves leaves = {};
@@ -143,7 +143,7 @@ TEST(XsaveSubleafTest, Subleaf0IsNotUsedForXsaveFlags)
 /* The raw reader must pass the requested subleaf through to the CPU. */
 TEST(XsaveSubleafTest, RawReaderMatchesIndependentCpuid)
 {
-    uint32_t expected[4];
+    uint32_t        expected[4];
     au_cpuid_regs_t actual{};
 
     hostCpuidCount(0xD, 1, expected);
@@ -154,7 +154,8 @@ TEST(XsaveSubleafTest, RawReaderMatchesIndependentCpuid)
     EXPECT_EQ(actual.edx, expected[3]);
 }
 
-/* On this host, each XSAVE flag must equal its architectural bit as read directly. */
+/* On this host, each XSAVE flag must equal its architectural bit as read
+ * directly. */
 TEST(XsaveSubleafTest, HostFlagsMatchIndependentCpuid)
 {
     uint32_t expected[4];

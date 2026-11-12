@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2023, Advanced Micro Devices. All rights reserved.
+ * Copyright (C) 2023-2026, Advanced Micro Devices. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -37,15 +37,15 @@
 
 namespace Au { namespace cache_attr {
 
-/* Defined in cache_attr for ADL (see CacheInfo.hh note). */
-using CacheLevel = ELevel;
-using CacheType  = EType;
+    /* Defined in cache_attr for ADL (see CacheInfo.hh note). */
+    using CacheLevel = ELevel;
+    using CacheType  = EType;
 
-std::ostream&
-operator<<(std::ostream& os, CacheLevel const& level) // NOLINT
-{
-    using Cl = CacheLevel;
-    // clang-format off
+    std::ostream& operator<<(std::ostream&     os,
+                             CacheLevel const& level) // NOLINT
+    {
+        using Cl = CacheLevel;
+        // clang-format off
     switch (level) {
         case Cl::L1: os << "L1"; break;
         case Cl::L2: os << "L2"; break;
@@ -53,23 +53,22 @@ operator<<(std::ostream& os, CacheLevel const& level) // NOLINT
         case Cl::L4: os << "L4"; break;
         default: os << "Unknown"; break;
     }
-    // clang-format on
-    return os;
-}
+        // clang-format on
+        return os;
+    }
 
-std::ostream&
-operator<<(std::ostream& os, CacheType const& type) // NOLINT
-{
-    using Ct = CacheType;
-    // clang-format off
+    std::ostream& operator<<(std::ostream& os, CacheType const& type) // NOLINT
+    {
+        using Ct = CacheType;
+        // clang-format off
     switch (type) {
         case Ct::ICache: os << "I$"; break;
         case Ct::DCache: os << "D$"; break;
         case Ct::Unified: os << "Unified Cache"; break;
         default: os << "Unkown"; break;
     }
-    // clang-format on
-    return os;
-}
+        // clang-format on
+        return os;
+    }
 
-}} // namespace cache_attr, namespace Au
+}} // namespace Au::cache_attr

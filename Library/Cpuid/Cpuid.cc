@@ -35,8 +35,8 @@ CpuInfo::CpuInfo(CpuNumT idx)
     : m_logical_core_num{ idx }
     , m_physical_core_num{ idx }
 {
-    /* idx stored verbatim (sentinel included). If getLogicalIdx/getPhysicalIdx become
-     * real, plumb in X86Cpu's resolved core, not raw idx. */
+    /* idx stored verbatim (sentinel included). If getLogicalIdx/getPhysicalIdx
+     * become real, plumb in X86Cpu's resolved core, not raw idx. */
 #if !defined(AU_CPU_ARCH_X86)
     AUD_ASSERT(false, "Not an x86 Cpu");
 #endif

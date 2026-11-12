@@ -49,11 +49,16 @@
  *
  */
 
-/* Inline CPUID C API entry point: emits the API as `static inline`, links nothing. Needs the sibling headers in this directory -- for a self-contained single file, use au_cpuid_header_only.h. Include cpuid.h to link libaoclutils / libaoclutils_c instead. */
+/* Inline CPUID C API entry point: emits the API as `static inline`, links
+ * nothing. Needs the sibling headers in this directory -- for a self-contained
+ * single file, use au_cpuid_header_only.h. Include cpuid.h to link libaoclutils
+ * / libaoclutils_c instead. */
 #ifndef __AU_CPUID_INLINE_H__
 #define __AU_CPUID_INLINE_H__
 
-/* Opt into inline linkage: storage class `static inline` plus function bodies. cpuid.h defaults to declarations-only, so both must be set explicitly here. */
+/* Opt into inline linkage: storage class `static inline` plus function bodies.
+ * cpuid.h defaults to declarations-only, so both must be set explicitly here.
+ */
 #define AU_CPUID_API static inline
 #define AU_CPUID_IMPLEMENTATION
 
@@ -89,7 +94,10 @@
 #ifndef __AU_CPUID_CPUID_H__
 #define __AU_CPUID_CPUID_H__
 
-/* Library-backed CPUID C API entry point: declarations only; link libaoclutils (C++ + C) or libaoclutils_c (C-only, no libstdc++). Include cpuid_inline.h to inline the API instead, or au_cpuid_header_only.h for the standalone single-file drop-in. */
+/* Library-backed CPUID C API entry point: declarations only; link libaoclutils
+ * (C++ + C) or libaoclutils_c (C-only, no libstdc++). Include cpuid_inline.h to
+ * inline the API instead, or au_cpuid_header_only.h for the standalone
+ * single-file drop-in. */
 
 /* ===== BEGIN SYNTHETIC Au/Config.h (deterministic; version from version.txt) ===== */
 /* Build-config-specific macros (AU_BUILD_TYPE_*, AU_COMPILER_IS_*, */
@@ -348,18 +356,18 @@
 
 #pragma once
 
-#define ALC_E_FLAG_SSSE3             1  // ECpuidFlag::sse3
-#define ALC_E_FLAG_AES               24 // ECpuidFlag::aes
-#define ALC_E_FLAG_AVX               26 // ECpuidFlag::avx
-#define ALC_E_FLAG_RDRAND            29 // ECpuidFlag::rdrand
-#define ALC_E_FLAG_TSC_ADJUST        63 // ECpuidFlag::tsc_adjust
-#define ALC_E_FLAG_AVX2              66 // ECpuidFlag::avx2
-#define ALC_E_FLAG_BMI2              68 // ECpuidFlag::bmi2
-#define ALC_E_FLAG_TSX               71 // EFlag::rtm // its pointing to ALC_E_FLAG_RTM
-#define ALC_E_FLAG_AVX512F           73  // ECpuidFlag::avx512f
-#define ALC_E_FLAG_AVX512DQ          74  // ECpuidFlag::avx512dq
-#define ALC_E_FLAG_RDSEED            75  // ECpuidFlag::rdseed
-#define ALC_E_FLAG_ADX               76  // ECpuidFlag::adx
+#define ALC_E_FLAG_SSSE3      1  // ECpuidFlag::sse3
+#define ALC_E_FLAG_AES        24 // ECpuidFlag::aes
+#define ALC_E_FLAG_AVX        26 // ECpuidFlag::avx
+#define ALC_E_FLAG_RDRAND     29 // ECpuidFlag::rdrand
+#define ALC_E_FLAG_TSC_ADJUST 63 // ECpuidFlag::tsc_adjust
+#define ALC_E_FLAG_AVX2       66 // ECpuidFlag::avx2
+#define ALC_E_FLAG_BMI2       68 // ECpuidFlag::bmi2
+#define ALC_E_FLAG_TSX        71 // EFlag::rtm // its pointing to ALC_E_FLAG_RTM
+#define ALC_E_FLAG_AVX512F    73 // ECpuidFlag::avx512f
+#define ALC_E_FLAG_AVX512DQ   74 // ECpuidFlag::avx512dq
+#define ALC_E_FLAG_RDSEED     75 // ECpuidFlag::rdseed
+#define ALC_E_FLAG_ADX        76 // ECpuidFlag::adx
 #define ALC_E_FLAG_AVX512_IFMA       78  // ECpuidFlag::avx512ifma
 #define ALC_E_FLAG_AVX512PF          82  // ECpuidFlag::avx512pf
 #define ALC_E_FLAG_AVX512ER          83  // ECpuidFlag::avx512er
@@ -542,7 +550,7 @@ typedef Uint64 au_error_t;
 // #include "Capi/au/"
 
 #endif /* __AU_H__ */
-#line 37 "SDK/Include/Capi/au/cpuid/cpuid.h"
+#line 40 "SDK/Include/Capi/au/cpuid/cpuid.h"
 
 #line 1 "SDK/Include/Capi/au/cpuid/cpuid_core.h"
 /*
@@ -638,7 +646,9 @@ typedef Uint64 au_error_t;
 #define AU_OS_IS_LINUX 0
 #endif
 
-/* Compiler identity. ORDER MATTERS: clang-cl defines BOTH __clang__ and _MSC_VER, so test it first. Guards with #ifndef let Config.h override in unified-header builds. */
+/* Compiler identity. ORDER MATTERS: clang-cl defines BOTH __clang__ and
+ * _MSC_VER, so test it first. Guards with #ifndef let Config.h override in
+ * unified-header builds. */
 #ifndef AU_COMPILER_IS_CLANG_CL
 #if defined(__clang__) && defined(_MSC_VER)
 #define AU_COMPILER_IS_CLANG_CL 1
@@ -2425,14 +2435,20 @@ au_affinity_mask_first(const au_affinity_mask_t* m)
 #ifdef __cplusplus
 } /* extern "C" */
 #endif
-#line 39 "SDK/Include/Capi/au/cpuid/cpuid.h"
+#line 42 "SDK/Include/Capi/au/cpuid/cpuid.h"
 
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-/* Linkage-mode mechanism (INTERNAL). AU_CPUID_API sets storage class (default: plain, i.e. declarations resolved by the linked library). AU_CPUID_IMPLEMENTATION emits bodies when defined, else only decls. cpuid_inline.h sets AU_CPUID_API=static inline and opts into bodies; the library TUs set it to the export attribute. A direct include defaults to link-a-library, so misuse fails loudly at link time rather than silently inlining. */
+/* Linkage-mode mechanism (INTERNAL). AU_CPUID_API sets storage class (default:
+ * plain, i.e. declarations resolved by the linked library).
+ * AU_CPUID_IMPLEMENTATION emits bodies when defined, else only decls.
+ * cpuid_inline.h sets AU_CPUID_API=static inline and opts into bodies; the
+ * library TUs set it to the export attribute. A direct include defaults to
+ * link-a-library, so misuse fails loudly at link time rather than silently
+ * inlining. */
 #ifndef AU_CPUID_API
 #define AU_CPUID_API
 #endif
@@ -2460,8 +2476,10 @@ AU_CPUID_API bool
 au_cpuid_is_amd(au_cpu_num_t cpu_num);
 
 /**
- * @brief Get CPU vendor info (newline-separated: VendorID, FamilyID, ModelID, SteppingID, UarchID).
- * @warning If cpu_num is not AU_CURRENT_CPU_NUM, thread migration occurs. Buffer size >= 16 bytes required.
+ * @brief Get CPU vendor info (newline-separated: VendorID, FamilyID, ModelID,
+ * SteppingID, UarchID).
+ * @warning If cpu_num is not AU_CURRENT_CPU_NUM, thread migration occurs.
+ * Buffer size >= 16 bytes required.
  * @param[in] cpu_num Any valid core number starting from 0.
  * @param[out] vend_info Vendor info array.
  * @param[in] size Size of vendor info array in bytes.
@@ -2479,7 +2497,8 @@ AU_CPUID_API bool
 au_cpuid_arch_is_zen(au_cpu_num_t cpu_num);
 
 /**
- * @brief Check if processor arch is ZENPLUS or newer (alias of au_cpuid_arch_is_zen for backward compat).
+ * @brief Check if processor arch is ZENPLUS or newer (alias of
+ * au_cpuid_arch_is_zen for backward compat).
  * @warning If cpu_num is not AU_CURRENT_CPU_NUM, thread migration occurs.
  * @param[in] cpu_num Any valid core number starting from 0.
  * @return true if processor is Zen1/1+ or newer.
@@ -2533,7 +2552,8 @@ AU_CPUID_API bool
 au_cpuid_arch_is_zen6(au_cpu_num_t cpu_num);
 
 /**
- * @brief Check if processor is x86_64-v2 compliant (baseline + cx16, lahf_lm, popcnt, sse4_1, sse4_2, ssse3).
+ * @brief Check if processor is x86_64-v2 compliant (baseline + cx16, lahf_lm,
+ * popcnt, sse4_1, sse4_2, ssse3).
  * @param[in] cpu_num CPU number.
  * @return true if processor is x86_64-v2 compliant.
  */
@@ -2541,7 +2561,8 @@ AU_CPUID_API bool
 au_cpuid_arch_is_x86_64v2(au_cpu_num_t cpu_num);
 
 /**
- * @brief Check if processor is x86_64-v3 compliant (v2 + avx, avx2, bmi1, bmi2, f16c, fma, abm, movbe, xsave).
+ * @brief Check if processor is x86_64-v3 compliant (v2 + avx, avx2, bmi1, bmi2,
+ * f16c, fma, abm, movbe, xsave).
  * @param[in] cpu_num CPU number.
  * @return true if processor is x86_64-v3 compliant.
  */
@@ -2549,7 +2570,8 @@ AU_CPUID_API bool
 au_cpuid_arch_is_x86_64v3(au_cpu_num_t cpu_num);
 
 /**
- * @brief Check if processor is x86_64-v4 compliant (v3 + avx512f, avx512bw, avx512cd, avx512dq, avx512vl).
+ * @brief Check if processor is x86_64-v4 compliant (v3 + avx512f, avx512bw,
+ * avx512cd, avx512dq, avx512vl).
  * @param[in] cpu_num CPU number.
  * @return true if processor is x86_64-v4 compliant.
  */
@@ -2566,15 +2588,19 @@ AU_CPUID_API bool
 au_cpuid_arch_is_zen_family(au_cpu_num_t cpu_num);
 
 /**
- * @brief Check if the package is a hybrid (heterogeneous) part (CPUID 0x7.0 EDX bit 15).
- * @return true if the package advertises the Hybrid bit (zero on all AMD, pre-Alder-Lake Intel).
+ * @brief Check if the package is a hybrid (heterogeneous) part (CPUID 0x7.0 EDX
+ * bit 15).
+ * @return true if the package advertises the Hybrid bit (zero on all AMD,
+ * pre-Alder-Lake Intel).
  */
 AU_CPUID_API bool
 au_cpuid_is_hybrid(void);
 
 /**
- * @brief Get the core type of the currently executing core (CPUID 0x1A.0 EAX[31:24]).
- * @return Raw core-type byte (Intel: 0x40=P-core, 0x20=E-core), or 0 if unsupported.
+ * @brief Get the core type of the currently executing core (CPUID 0x1A.0
+ * EAX[31:24]).
+ * @return Raw core-type byte (Intel: 0x40=P-core, 0x20=E-core), or 0 if
+ * unsupported.
  */
 AU_CPUID_API uint32_t
 au_cpuid_get_core_type(void);
@@ -2606,7 +2632,8 @@ au_cpuid_has_flags_any(au_cpu_num_t      cpu_num,
                        int               count);
 
 /**
- * @brief Check if all CPU feature flags in the list are available (logical AND).
+ * @brief Check if all CPU feature flags in the list are available (logical
+ * AND).
  * @warning If cpu_num is not AU_CURRENT_CPU_NUM, thread migration occurs.
  * @param[in] cpu_num Any valid core number starting from 0.
  * @param[in] flag_array CPU feature flag names.
@@ -2627,16 +2654,18 @@ au_cpuid_has_flags(au_cpu_num_t      cpu_num,
 AU_CPUID_API bool
 au_cpuid_is_error(au_error_t err);
 
-/* Header-only implementation: each entry point resolves a handle (one cpuid sweep) and decodes it. Emitted only when AU_CPUID_IMPLEMENTATION is set. */
+/* Header-only implementation: each entry point resolves a handle (one cpuid
+ * sweep) and decodes it. Emitted only when AU_CPUID_IMPLEMENTATION is set. */
 #if defined(AU_CPUID_IMPLEMENTATION)
 
-/* Resolve a fully-populated handle for cpu_num using the real cpuid. Non-strict: out-of-mask cpu_num degrades to first-allowed core. */
+/* Resolve a fully-populated handle for cpu_num using the real cpuid.
+ * Non-strict: out-of-mask cpu_num degrades to first-allowed core. */
 static inline au_cpu_info_t
 au_capi_resolve(au_cpu_num_t cpu_num)
 {
     au_cpu_info_t c = { 0 };
-    c.raw_fn  = NULL;
-    c.raw_ctx = NULL;
+    c.raw_fn        = NULL;
+    c.raw_ctx       = NULL;
     au_cpuid_init(&c, (int)cpu_num, false);
     return c;
 }
@@ -2816,7 +2845,7 @@ au_cpuid_is_error(au_error_t err)
 AUD_EXTERN_C_END
 
 #endif /* __AU_CPUID_CPUID_H__ */
-#line 38 "SDK/Include/Capi/au/cpuid/cpuid_inline.h"
+#line 43 "SDK/Include/Capi/au/cpuid/cpuid_inline.h"
 
 #endif /* __AU_CPUID_INLINE_H__ */
 

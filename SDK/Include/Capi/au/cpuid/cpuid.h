@@ -29,7 +29,10 @@
 #ifndef __AU_CPUID_CPUID_H__
 #define __AU_CPUID_CPUID_H__
 
-/* Library-backed CPUID C API entry point: declarations only; link libaoclutils (C++ + C) or libaoclutils_c (C-only, no libstdc++). Include cpuid_inline.h to inline the API instead, or au_cpuid_header_only.h for the standalone single-file drop-in. */
+/* Library-backed CPUID C API entry point: declarations only; link libaoclutils
+ * (C++ + C) or libaoclutils_c (C-only, no libstdc++). Include cpuid_inline.h to
+ * inline the API instead, or au_cpuid_header_only.h for the standalone
+ * single-file drop-in. */
 
 #include "Au/Config.h"
 #include "Au/Defs.hh"
@@ -42,7 +45,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-/* Linkage-mode mechanism (INTERNAL). AU_CPUID_API sets storage class (default: plain, i.e. declarations resolved by the linked library). AU_CPUID_IMPLEMENTATION emits bodies when defined, else only decls. cpuid_inline.h sets AU_CPUID_API=static inline and opts into bodies; the library TUs set it to the export attribute. A direct include defaults to link-a-library, so misuse fails loudly at link time rather than silently inlining. */
+/* Linkage-mode mechanism (INTERNAL). AU_CPUID_API sets storage class (default:
+ * plain, i.e. declarations resolved by the linked library).
+ * AU_CPUID_IMPLEMENTATION emits bodies when defined, else only decls.
+ * cpuid_inline.h sets AU_CPUID_API=static inline and opts into bodies; the
+ * library TUs set it to the export attribute. A direct include defaults to
+ * link-a-library, so misuse fails loudly at link time rather than silently
+ * inlining. */
 #ifndef AU_CPUID_API
 #define AU_CPUID_API
 #endif
@@ -70,8 +79,10 @@ AU_CPUID_API bool
 au_cpuid_is_amd(au_cpu_num_t cpu_num);
 
 /**
- * @brief Get CPU vendor info (newline-separated: VendorID, FamilyID, ModelID, SteppingID, UarchID).
- * @warning If cpu_num is not AU_CURRENT_CPU_NUM, thread migration occurs. Buffer size >= 16 bytes required.
+ * @brief Get CPU vendor info (newline-separated: VendorID, FamilyID, ModelID,
+ * SteppingID, UarchID).
+ * @warning If cpu_num is not AU_CURRENT_CPU_NUM, thread migration occurs.
+ * Buffer size >= 16 bytes required.
  * @param[in] cpu_num Any valid core number starting from 0.
  * @param[out] vend_info Vendor info array.
  * @param[in] size Size of vendor info array in bytes.
@@ -89,7 +100,8 @@ AU_CPUID_API bool
 au_cpuid_arch_is_zen(au_cpu_num_t cpu_num);
 
 /**
- * @brief Check if processor arch is ZENPLUS or newer (alias of au_cpuid_arch_is_zen for backward compat).
+ * @brief Check if processor arch is ZENPLUS or newer (alias of
+ * au_cpuid_arch_is_zen for backward compat).
  * @warning If cpu_num is not AU_CURRENT_CPU_NUM, thread migration occurs.
  * @param[in] cpu_num Any valid core number starting from 0.
  * @return true if processor is Zen1/1+ or newer.
@@ -143,7 +155,8 @@ AU_CPUID_API bool
 au_cpuid_arch_is_zen6(au_cpu_num_t cpu_num);
 
 /**
- * @brief Check if processor is x86_64-v2 compliant (baseline + cx16, lahf_lm, popcnt, sse4_1, sse4_2, ssse3).
+ * @brief Check if processor is x86_64-v2 compliant (baseline + cx16, lahf_lm,
+ * popcnt, sse4_1, sse4_2, ssse3).
  * @param[in] cpu_num CPU number.
  * @return true if processor is x86_64-v2 compliant.
  */
@@ -151,7 +164,8 @@ AU_CPUID_API bool
 au_cpuid_arch_is_x86_64v2(au_cpu_num_t cpu_num);
 
 /**
- * @brief Check if processor is x86_64-v3 compliant (v2 + avx, avx2, bmi1, bmi2, f16c, fma, abm, movbe, xsave).
+ * @brief Check if processor is x86_64-v3 compliant (v2 + avx, avx2, bmi1, bmi2,
+ * f16c, fma, abm, movbe, xsave).
  * @param[in] cpu_num CPU number.
  * @return true if processor is x86_64-v3 compliant.
  */
@@ -159,7 +173,8 @@ AU_CPUID_API bool
 au_cpuid_arch_is_x86_64v3(au_cpu_num_t cpu_num);
 
 /**
- * @brief Check if processor is x86_64-v4 compliant (v3 + avx512f, avx512bw, avx512cd, avx512dq, avx512vl).
+ * @brief Check if processor is x86_64-v4 compliant (v3 + avx512f, avx512bw,
+ * avx512cd, avx512dq, avx512vl).
  * @param[in] cpu_num CPU number.
  * @return true if processor is x86_64-v4 compliant.
  */
@@ -176,15 +191,19 @@ AU_CPUID_API bool
 au_cpuid_arch_is_zen_family(au_cpu_num_t cpu_num);
 
 /**
- * @brief Check if the package is a hybrid (heterogeneous) part (CPUID 0x7.0 EDX bit 15).
- * @return true if the package advertises the Hybrid bit (zero on all AMD, pre-Alder-Lake Intel).
+ * @brief Check if the package is a hybrid (heterogeneous) part (CPUID 0x7.0 EDX
+ * bit 15).
+ * @return true if the package advertises the Hybrid bit (zero on all AMD,
+ * pre-Alder-Lake Intel).
  */
 AU_CPUID_API bool
 au_cpuid_is_hybrid(void);
 
 /**
- * @brief Get the core type of the currently executing core (CPUID 0x1A.0 EAX[31:24]).
- * @return Raw core-type byte (Intel: 0x40=P-core, 0x20=E-core), or 0 if unsupported.
+ * @brief Get the core type of the currently executing core (CPUID 0x1A.0
+ * EAX[31:24]).
+ * @return Raw core-type byte (Intel: 0x40=P-core, 0x20=E-core), or 0 if
+ * unsupported.
  */
 AU_CPUID_API uint32_t
 au_cpuid_get_core_type(void);
@@ -216,7 +235,8 @@ au_cpuid_has_flags_any(au_cpu_num_t      cpu_num,
                        int               count);
 
 /**
- * @brief Check if all CPU feature flags in the list are available (logical AND).
+ * @brief Check if all CPU feature flags in the list are available (logical
+ * AND).
  * @warning If cpu_num is not AU_CURRENT_CPU_NUM, thread migration occurs.
  * @param[in] cpu_num Any valid core number starting from 0.
  * @param[in] flag_array CPU feature flag names.
@@ -237,16 +257,18 @@ au_cpuid_has_flags(au_cpu_num_t      cpu_num,
 AU_CPUID_API bool
 au_cpuid_is_error(au_error_t err);
 
-/* Header-only implementation: each entry point resolves a handle (one cpuid sweep) and decodes it. Emitted only when AU_CPUID_IMPLEMENTATION is set. */
+/* Header-only implementation: each entry point resolves a handle (one cpuid
+ * sweep) and decodes it. Emitted only when AU_CPUID_IMPLEMENTATION is set. */
 #if defined(AU_CPUID_IMPLEMENTATION)
 
-/* Resolve a fully-populated handle for cpu_num using the real cpuid. Non-strict: out-of-mask cpu_num degrades to first-allowed core. */
+/* Resolve a fully-populated handle for cpu_num using the real cpuid.
+ * Non-strict: out-of-mask cpu_num degrades to first-allowed core. */
 static inline au_cpu_info_t
 au_capi_resolve(au_cpu_num_t cpu_num)
 {
     au_cpu_info_t c = { 0 };
-    c.raw_fn  = NULL;
-    c.raw_ctx = NULL;
+    c.raw_fn        = NULL;
+    c.raw_ctx       = NULL;
     au_cpuid_init(&c, (int)cpu_num, false);
     return c;
 }

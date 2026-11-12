@@ -26,11 +26,16 @@
  *
  */
 
-/* Inline CPUID C API entry point: emits the API as `static inline`, links nothing. Needs the sibling headers in this directory -- for a self-contained single file, use au_cpuid_header_only.h. Include cpuid.h to link libaoclutils / libaoclutils_c instead. */
+/* Inline CPUID C API entry point: emits the API as `static inline`, links
+ * nothing. Needs the sibling headers in this directory -- for a self-contained
+ * single file, use au_cpuid_header_only.h. Include cpuid.h to link libaoclutils
+ * / libaoclutils_c instead. */
 #ifndef __AU_CPUID_INLINE_H__
 #define __AU_CPUID_INLINE_H__
 
-/* Opt into inline linkage: storage class `static inline` plus function bodies. cpuid.h defaults to declarations-only, so both must be set explicitly here. */
+/* Opt into inline linkage: storage class `static inline` plus function bodies.
+ * cpuid.h defaults to declarations-only, so both must be set explicitly here.
+ */
 #define AU_CPUID_API static inline
 #define AU_CPUID_IMPLEMENTATION
 

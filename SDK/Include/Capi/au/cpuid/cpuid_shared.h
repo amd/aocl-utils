@@ -26,7 +26,11 @@
  *
  */
 
-/* Deprecated compatibility alias for cpuid.h, kept so existing includes keep compiling. It adds nothing: declarations-only is cpuid.h's own default, and the legacy alci_/alcpu_ header it used to bundle is gone. The "shared" name was always a misnomer -- it applies equally to the static archive. Include cpuid.h directly; this header will be removed in a future release. */
+/* Deprecated compatibility alias for cpuid.h, kept so existing includes keep
+ * compiling. It adds nothing: declarations-only is cpuid.h's own default, and
+ * the legacy alci_/alcpu_ header it used to bundle is gone. The "shared" name
+ * was always a misnomer -- it applies equally to the static archive. Include
+ * cpuid.h directly; this header will be removed in a future release. */
 #ifndef __AU_CPUID_SHARED_H__
 #define __AU_CPUID_SHARED_H__
 
