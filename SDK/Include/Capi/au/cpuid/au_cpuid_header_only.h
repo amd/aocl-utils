@@ -10,7 +10,7 @@
  *   Entry: SDK/Include/Capi/au/cpuid/cpuid_inline.h
  *   Au/Config.h replaced by a deterministic synthetic block
  *     (version + AU_WARN_DEPRECATION only; see the generator).
- *   Version: 5.3.2-
+ *   Version: 6.0.1.1-
  *   Repository: https://github.com/amd/aocl-utils
  *
  * Source of truth: the individual headers in SDK/Include/.
@@ -106,7 +106,7 @@
 /* depend on the build config. Platform/compiler identity is derived */
 /* from the toolchain's predefined macros by au_platform.h below.     */
 #ifndef AU_PACKAGE_VERSION
-#define AU_PACKAGE_VERSION "5.3.2-"
+#define AU_PACKAGE_VERSION "6.0.1.1-"
 #endif
 #ifndef AU_WARN_DEPRECATION
 #define AU_WARN_DEPRECATION

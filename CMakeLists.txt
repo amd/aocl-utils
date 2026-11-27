@@ -52,11 +52,11 @@ include(au_version)
 
 # Read only well-formed version lines so blank lines, trailing newlines, and
 # comment lines in version.txt do not break parsing. The regex matches the
-# same MAJOR.MINOR.PATCH-[suffix] format au_extract_version_details expects,
-# so loose strings (e.g. 1.2.3.4 or "1.2.3 foo") are rejected here rather
+# same MAJOR.MINOR.PATCH[.FOURTH]-[suffix] format au_extract_version_details
+# expects, so loose strings (e.g. 1.2.3 or "1.2.3 foo") are rejected here rather
 # than silently leaving AU_VERSION_* unset later.
 file (STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/version.txt" AU_VERSION_LINES
-      REGEX "^[0-9]+\\.[0-9]+\\.[0-9]+-")
+      REGEX "^[0-9]+\\.[0-9]+\\.[0-9]+(\\.[0-9]+)?-")
 if (NOT AU_VERSION_LINES)
     message(FATAL_ERROR "No valid version line found in version.txt")
 endif()
@@ -68,8 +68,8 @@ if (NOT DEFINED AU_VERSION_MAJOR)
 endif()
 
 set(AU_VERSION_STRING "${AU_VERSION_MAJOR}.${AU_VERSION_MINOR}.${AU_VERSION_PATCH}")
-if(AU_VERSION_SUFFIX)
-   set(AU_VERSION_STRING "${AU_VERSION_STRING}.${AU_VERSION_SUFFIX}${AU_VERSION_SUFFIX_EXTRA}")
+if(NOT "${AU_VERSION_FOURTH}" STREQUAL "")
+   set(AU_VERSION_STRING "${AU_VERSION_STRING}.${AU_VERSION_FOURTH}")
 endif()
 
 set(PACKAGE            "libau")

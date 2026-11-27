@@ -27,11 +27,13 @@
 
 #
 # Set Package version extracted from a string of format
-#   ${major}.${minor}.${patch}-${patch_extra}
+#   ${major}.${minor}.${patch}[.${fourth}]-[${suffix}]
+# where the optional fourth component is numeric (e.g. 6.0.1.1-) and the
+# optional suffix is rc|dev followed by digits (e.g. 1.0.1-rc1, 5.0.0-dev1).
 #
 function(au_extract_version_details var_prefix version_string)
 
-set(AU_VERSION_STRING_REGEX "^([0-9]+)\\.([0-9]+)\\.([0-9]+)([-])(rc|dev|\\.)?([0-9]*)$")
+set(AU_VERSION_STRING_REGEX "^([0-9]+)\\.([0-9]+)\\.([0-9]+)(\\.([0-9]+))?-((rc|dev)?[0-9]*)$")
 string(REGEX MATCH ${AU_VERSION_STRING_REGEX} version_matches "${version_string}")
 
 # don't use CMAKE_MATCH_0 for `full` since it may not have the `v` prefix.
@@ -39,24 +41,31 @@ if(CMAKE_MATCH_0)
     set(major ${CMAKE_MATCH_1})
     set(minor ${CMAKE_MATCH_2})
     set(patch ${CMAKE_MATCH_3})
-    set(suffix ${CMAKE_MATCH_5})
-    set(suffix_extra ${CMAKE_MATCH_6})
-    set(full "${major}.${minor}.${patch}${suffix}${suffix_extra}")
+    set(fourth ${CMAKE_MATCH_5})
+    set(suffix ${CMAKE_MATCH_6})
+    set(full "${major}.${minor}.${patch}")
+    if(NOT "${fourth}" STREQUAL "")
+        set(full "${full}.${fourth}")
+    endif()
+    if(NOT "${suffix}" STREQUAL "")
+        set(full "${full}-${suffix}")
+    endif()
 
     set(${var_prefix} "${major}.${minor}.${patch}" PARENT_SCOPE)
     set(${var_prefix}_FULL ${full} PARENT_SCOPE)
     set(${var_prefix}_MAJOR ${major} PARENT_SCOPE)
     set(${var_prefix}_MINOR ${minor} PARENT_SCOPE)
     set(${var_prefix}_PATCH ${patch} PARENT_SCOPE)
-    set(${var_prefix}_SUFFIX_EXTRA ${suffix_extra} PARENT_SCOPE)
+    set(${var_prefix}_FOURTH ${fourth} PARENT_SCOPE)
+    set(${var_prefix}_SUFFIX ${suffix} PARENT_SCOPE)
 
 if(AU_CMAKE_VERBOSE)
 	message("version string: " ${full})
 	message("version major: " ${major})
 	message("version minor: " ${minor})
 	message("version patch: " ${patch})
+	message("version fourth: " ${fourth})
 	message("version suffix: " ${suffix})
-	message("version suffix-extra: " ${suffix_extra})
 endif()
 
 endif()

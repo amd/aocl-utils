@@ -87,12 +87,12 @@ author = 'AMD'
 # releases because it was hardcoded.
 #
 # The pattern deliberately mirrors CMakeLists.txt's file(STRINGS ... REGEX
-# "^[0-9]+\.[0-9]+\.[0-9]+-") rather than approximating it: like CMake it
+# "^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?-") rather than approximating it: like CMake it
 # selects the first well-formed line and ignores the rest, so a suffixed
 # version (5.0.0-dev1, 1.0.1-rc1 -- both shipped) yields its MAJOR.MINOR.PATCH
 # instead of being skipped, and a stray line such as a build date cannot be
 # mistaken for the version.
-_VERSION_RE = _re.compile(r"^([0-9]+\.[0-9]+\.[0-9]+)-")
+_VERSION_RE = _re.compile(r"^([0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?)-")
 _version_file = _Path(__file__).resolve().parent.parent / "version.txt"
 release = next(
     (
